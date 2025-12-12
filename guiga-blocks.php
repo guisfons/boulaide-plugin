@@ -1,6 +1,6 @@
 <?php
 /**
- * Plugin Name: Guiga Blocks
+ * Plugin Name: Boulaide Plugin
  * Description: Custom Gutenberg blocks for the Maps post type.
  * Version: 1.0
  * Author: Guilherme Silva Fonseca
