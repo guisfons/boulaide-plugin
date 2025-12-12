@@ -1,0 +1,23 @@
+{
+    "apiVersion": 2,
+    "name": "guiga/highlight-box",
+    "title": "Highlight Box",
+    "category": "design",
+    "icon": "star-filled",
+
+    "editorScript": "guiga-highlight-editor",
+    "style": "guiga-highlight-style",
+
+    "attributes": {
+        "title": {
+            "type": "string",
+            "default": ""
+        },
+        "content": {
+            "type": "string",
+            "default": ""
+        }
+    },
+
+    "render": "file:./render.php"
+}

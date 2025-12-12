@@ -1,0 +1,18 @@
+{
+  "apiVersion": 2,
+  "name": "guiga/slider",
+  "title": "Map Slider",
+  "category": "widgets",
+  "icon": "images-alt2",
+  "description": "A simple image slider block.",
+  "editorScript": "guiga-slider-editor",
+    "editorStyle": "guiga-slider-style",
+    "style": "guiga-slider-style",
+  "attributes": {
+    "images": {
+      "type": "array",
+      "default": []
+    }
+  },
+  "render": "file:./render.php"
+}

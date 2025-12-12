@@ -1,0 +1,38 @@
+.highlight-box {
+    margin-block: 10px 50px;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    background-color: #FFEDAD;
+    padding: 32px;
+    border-radius: 26px;
+    width: 100%;
+}
+
+@media (max-width: 900px) {
+    .highlight-box {
+        margin-bottom: 30px 30px;
+    }
+}
+
+.highlight-box__title {
+    font-size: 21px;
+    line-height: 21px;
+    color: #093532;
+    font-family: "DM Sans", sans-serif;
+}
+
+@media (max-width: 900px) {
+    .highlight-box__title {
+        font-size: 16px;
+        line-height: 21px;
+    }
+}
+
+.highlight-box p {
+    font-size: 14px;
+    font-weight: 400;
+    line-height: 23.8px;
+    color: #666;
+    font-family: "Open Sans", sans-serif;
+}
