@@ -205,3 +205,42 @@ add_filter('template_include', function ($template) {
     }
     return $template;
 });
+
+add_action('add_meta_boxes', function () {
+    add_meta_box(
+        'guiga_featured_image_figcaption',
+        __('Featured Image Figcaption', 'guiga-blocks'),
+        'guiga_render_figcaption_meta_box',
+        'maps',
+        'side',
+        'high'
+    );
+});
+
+function guiga_render_figcaption_meta_box($post) {
+    wp_nonce_field('guiga_save_figcaption_meta_box_data', 'guiga_figcaption_meta_box_nonce');
+    $value = get_post_meta($post->ID, '_guiga_featured_image_figcaption', true);
+    ?>
+    <label for="guiga_featured_image_figcaption_field"><?php _e('Figcaption for Featured Image:', 'guiga-blocks'); ?></label>
+    <textarea id="guiga_featured_image_figcaption_field" name="guiga_featured_image_figcaption_field" rows="4" style="width:100%;"><?php echo esc_textarea($value); ?></textarea>
+    <?php
+}
+
+add_action('save_post', function ($post_id) {
+    if (!isset($_POST['guiga_figcaption_meta_box_nonce']) || !wp_verify_nonce($_POST['guiga_figcaption_meta_box_nonce'], 'guiga_save_figcaption_meta_box_data')) {
+        return;
+    }
+
+    if (defined('DOING_AUTOSAVE') && DOING_AUTOSAVE) {
+        return;
+    }
+
+    if (!current_user_can('edit_post', $post_id)) {
+        return;
+    }
+
+    if (isset($_POST['guiga_featured_image_figcaption_field'])) {
+        $figcaption = sanitize_textarea_field($_POST['guiga_featured_image_figcaption_field']);
+        update_post_meta($post_id, '_guiga_featured_image_figcaption', $figcaption);
+    }
+});

@@ -7,7 +7,12 @@
     </section>
 
     <section class="featured-image">
-        <figure><img src="<?php echo get_the_post_thumbnail_url(); ?>" alt="<?php the_title(); ?>" width="1080" height="607"></figure>
+        <figure>
+            <img src="<?php echo get_the_post_thumbnail_url(); ?>" alt="<?php the_title(); ?>" width="1080" height="607">
+            <?php if (get_post_meta(get_the_ID(), '_guiga_featured_image_figcaption', true)) : ?>
+                <figcaption><?php echo get_post_meta(get_the_ID(), '_guiga_featured_image_figcaption', true); ?></figcaption>
+            <?php endif; ?>
+        </figure>
     </section>
 
     <section class="shell listen-content">
