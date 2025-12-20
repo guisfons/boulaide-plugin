@@ -71,7 +71,7 @@ get_header();
                         data-title="<?php the_title_attribute(); ?>">
 
                         <figure>
-                            <a href="<?php the_permalink(); ?>" target="_blank"
+                            <a href="<?php the_permalink(); ?>"
                                 title="<?php the_title_attribute(); ?>">
                                 <?php
                                 echo wp_get_attachment_image($thumb_id, 'large', false, [
@@ -81,7 +81,7 @@ get_header();
                             </a>
                         </figure>
 
-                        <a href="<?php the_permalink(); ?>" target="_blank"
+                        <a href="<?php the_permalink(); ?>"
                             title="<?php the_title_attribute(); ?>"
                             class="map-marker-label">
                             <span><?php the_title(); ?></span>
