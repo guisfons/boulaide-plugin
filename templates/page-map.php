@@ -91,7 +91,7 @@ get_header();
                         <span class="map-marker-number"><?php echo $x; ?></span>
                     </div>
 
-                    <a href="<?php the_permalink(); ?>" target="_blank"
+                    <a href="<?php the_permalink(); ?>"
                         title="<?php the_title_attribute(); ?>"
                         class="map-marker map-marker--mobile"
                         data-id="<?php the_ID(); ?>"

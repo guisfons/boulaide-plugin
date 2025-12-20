@@ -2,7 +2,7 @@
 /**
  * Plugin Name: Boulaide Plugin
  * Description: Custom Gutenberg blocks for the Maps post type.
- * Version: 1.3
+ * Version: 1.4
  * Author: Guilherme Silva Fonseca
  * Author URI: https://github.com/guisfons
  */
