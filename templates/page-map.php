@@ -71,11 +71,14 @@ get_header();
                         data-title="<?php the_title_attribute(); ?>">
 
                         <figure>
-                            <?php
-                            echo wp_get_attachment_image($thumb_id, 'large', false, [
-                                'class' => 'map-thumbnail'
-                            ]);
-                            ?>
+                            <a href="<?php the_permalink(); ?>" target="_blank"
+                                title="<?php the_title_attribute(); ?>">
+                                <?php
+                                echo wp_get_attachment_image($thumb_id, 'large', false, [
+                                    'class' => 'map-thumbnail'
+                                ]);
+                                ?>
+                            </a>
                         </figure>
 
                         <a href="<?php the_permalink(); ?>" target="_blank"
