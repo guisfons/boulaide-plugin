@@ -2,7 +2,7 @@
 /**
  * Plugin Name: Boulaide Plugin
  * Description: Custom Gutenberg blocks for the Maps post type.
- * Version: 1.1
+ * Version: 1.2
  * Author: Guilherme Silva Fonseca
  * Author URI: https://github.com/guisfons
  */
@@ -68,25 +68,26 @@ add_action('init', function () {
 });
 
 add_action('wp_enqueue_scripts', function () {
-
-    if (!is_singular('maps')) {
+    if (
+    !is_singular('maps')
+    && !is_page_template('boulaide-map-template')) {
         return;
     }
 
     // CSS da single
     wp_enqueue_style(
         'guiga-single-maps-style',
-        plugins_url('maps/single-maps.css', __FILE__),
+        plugins_url('assets/css/style.css', __FILE__),
         [],
-        filemtime(__DIR__ . '/maps/single-maps.css')
+        filemtime(__DIR__ . '/assets/css/style.css')
     );
 
     // JS da single
     wp_enqueue_script(
         'guiga-single-maps-js',
-        plugins_url('maps/single-maps.js', __FILE__),
+        plugins_url('assets/js/script.js', __FILE__),
         [],
-        filemtime(__DIR__ . '/maps/single-maps.js'),
+        filemtime(__DIR__ . '/assets/js/script.js'),
         true
     );
 
@@ -201,7 +202,7 @@ add_action('init', 'guiga_register_maps_cpt');
 
 add_filter('template_include', function ($template) {
     if (is_singular('maps')) {
-        return plugin_dir_path(__FILE__) . 'templates/single-maps.php';
+        return plugin_dir_path(__FILE__) . 'single-maps.php';
     }
     return $template;
 });
@@ -243,4 +244,131 @@ add_action('save_post', function ($post_id) {
         $figcaption = sanitize_textarea_field($_POST['guiga_featured_image_figcaption_field']);
         update_post_meta($post_id, '_guiga_featured_image_figcaption', $figcaption);
     }
+});
+
+add_action('add_meta_boxes', function () {
+    add_meta_box(
+        'guiga_map_thumbnail',
+        __('Map Thumbnail', 'guiga-blocks'),
+        'guiga_render_map_thumbnail_meta_box',
+        'maps',
+        'side',
+        'high'
+    );
+});
+
+function guiga_render_map_thumbnail_meta_box($post) {
+    wp_nonce_field('guiga_save_map_thumbnail', 'guiga_map_thumbnail_nonce');
+
+    $image_id  = get_post_meta($post->ID, '_guiga_map_thumbnail_id', true);
+    $image_url = $image_id ? wp_get_attachment_image_url($image_id, 'medium') : '';
+    ?>
+
+    <div class="guiga-map-thumbnail-wrapper">
+        <div class="guiga-map-thumbnail-preview" style="margin-bottom:10px;">
+            <?php if ($image_url): ?>
+                <img src="<?php echo esc_url($image_url); ?>" style="max-width:100%; height:auto;" />
+            <?php endif; ?>
+        </div>
+
+        <input type="hidden" id="guiga_map_thumbnail_id" name="guiga_map_thumbnail_id" value="<?php echo esc_attr($image_id); ?>" />
+
+        <button type="button" class="button guiga-map-thumbnail-upload">
+            <?php _e('Select Image', 'guiga-blocks'); ?>
+        </button>
+
+        <button type="button" class="button guiga-map-thumbnail-remove" style="margin-left:5px;">
+            <?php _e('Remove', 'guiga-blocks'); ?>
+        </button>
+    </div>
+
+    <script>
+        jQuery(document).ready(function ($) {
+            let frame;
+
+            $('.guiga-map-thumbnail-upload').on('click', function (e) {
+                e.preventDefault();
+
+                if (frame) {
+                    frame.open();
+                    return;
+                }
+
+                frame = wp.media({
+                    title: 'Select Map Thumbnail',
+                    button: { text: 'Use this image' },
+                    multiple: false
+                });
+
+                frame.on('select', function () {
+                    const attachment = frame.state().get('selection').first().toJSON();
+
+                    $('#guiga_map_thumbnail_id').val(attachment.id);
+                    $('.guiga-map-thumbnail-preview').html(
+                        '<img src="' + attachment.sizes.medium.url + '" style="max-width:100%; height:auto;" />'
+                    );
+                });
+
+                frame.open();
+            });
+
+            $('.guiga-map-thumbnail-remove').on('click', function () {
+                $('#guiga_map_thumbnail_id').val('');
+                $('.guiga-map-thumbnail-preview').empty();
+            });
+        });
+    </script>
+    <?php
+}
+
+add_action('save_post', function ($post_id) {
+
+    if (
+        !isset($_POST['guiga_map_thumbnail_nonce']) ||
+        !wp_verify_nonce($_POST['guiga_map_thumbnail_nonce'], 'guiga_save_map_thumbnail')
+    ) {
+        return;
+    }
+
+    if (defined('DOING_AUTOSAVE') && DOING_AUTOSAVE) {
+        return;
+    }
+
+    if (!current_user_can('edit_post', $post_id)) {
+        return;
+    }
+
+    if (isset($_POST['guiga_map_thumbnail_id'])) {
+        update_post_meta(
+            $post_id,
+            '_guiga_map_thumbnail_id',
+            intval($_POST['guiga_map_thumbnail_id'])
+        );
+    }
+});
+
+
+/**
+ * Register Page Template from plugin
+ */
+add_filter('theme_page_templates', function ($templates) {
+    $templates['boulaide-map-template'] = 'Boulaide Map Page';
+    return $templates;
+});
+
+add_filter('template_include', function ($template) {
+
+    if (is_page()) {
+        $page_template = get_page_template_slug();
+
+        if ($page_template === 'boulaide-map-template') {
+            $plugin_template = plugin_dir_path(__FILE__) . 'templates/page-map.php';
+
+            if (file_exists($plugin_template)) {
+                return $plugin_template;
+            }
+        }
+    }
+
+    return $template;
 });
